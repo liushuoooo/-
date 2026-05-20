@@ -1,0 +1,251 @@
+<template>
+  <div class="page-container">
+    <h3 class="pagetitle">项目经费预算</h3>
+    <el-alert
+      v-if="isFinancialExpertOpinion"
+      style="margin-bottom: 10px"
+      :title="`财务专家意见：${financialExpertOpinion}`"
+      type="warning"
+      show-icon
+      :closable="false" />
+    <div class="section-title">
+      <span> 项目经费预算 </span>
+    </div>
+    <el-descriptions size="small" :column="4" border label-width="14%">
+      <el-descriptions-item label="申请省教育厅经费">{{ projectBudget.departmentfunding }}</el-descriptions-item>
+      <el-descriptions-item label="依托单位支持经费">{{ projectBudget.relyingunitsfunding }}</el-descriptions-item>
+      <el-descriptions-item label="承担人自筹经费">{{ projectBudget.selffunding }}</el-descriptions-item>
+      <!-- <el-descriptions-item label="总经费">{{ formatFunding }}</el-descriptions-item> -->
+      <el-descriptions-item label="总经费">{{ projectBudget.totalfunding.toFixed(2) }}</el-descriptions-item>
+    </el-descriptions>
+    <div class="section-title">经费预算表（单位：万元）</div>
+    <BudgetTable :tableData="tableData" :tableConfig="projectBudgetTable" :showIndex="true" :showSummary="true" :isReadOnly="true" :ps="true">
+    </BudgetTable>
+    <!-- 申报单位、合作单位经费预算明细表 -->
+    <div class="section-title">
+      <span> 申报单位、合作单位经费预算明细表（单位：万元）（无此类情况可不填） </span>
+    </div>
+    <Table :showIndex="true" :stripe="true" :tableData="tableDataUnit" :tableConfig="tableConfig"> </Table>
+  </div>
+</template>
+<script setup>
+import { financesuggestApi } from '@/api/platform/summary'
+import useUserStore from '@/store/modules/user'
+import Table from '@/components/CustomTable/index.vue'
+import BudgetTable from '@/components/BudgetTable/index.vue'
+const userStore = useUserStore()
+const props = defineProps({
+  projectData: {
+    type: Object,
+    default: () => {}
+  },
+  appid: {
+    type: Number,
+    default: null
+  }
+})
+const projectBudgetTable = [
+  {
+    prop: '预算科目名称',
+    label: '预算科目名称'
+  },
+  {
+    prop: '总预算经费',
+    label: '总预算经费',
+    name: '经费预算表'
+  },
+  {
+    prop: '其中拟申请省教育厅资助',
+    label: '其中拟申请省教育厅资助',
+    name: '经费预算表'
+  },
+  {
+    prop: '其他',
+    label: '其他',
+    name: '经费预算表'
+  }
+]
+const tableData = ref([
+  {
+    预算科目名称: '(一) 直接经费'
+  },
+  {
+    预算科目名称: '1.设备费'
+  },
+  {
+    预算科目名称: '其中: 购置设备费'
+  },
+  {
+    预算科目名称: '2.业务费'
+  },
+  {
+    预算科目名称: '3.劳务费'
+  },
+  {
+    预算科目名称: '(二) 间接费用'
+  },
+  {
+    预算科目名称: '其中: 绩效支出'
+  }
+])
+const tableConfig = [
+  {
+    prop: 'unitname',
+    label: '单位名称'
+  },
+  {
+    prop: 'unittype',
+    label: '单位类型'
+  },
+  {
+    prop: 'taskdivision',
+    label: '任务分工'
+  },
+  {
+    prop: 'taskleader',
+    label: '研究任务负责人'
+  },
+  {
+    prop: 'totalfunds',
+    label: '合计'
+  },
+  {
+    prop: 'specialfunds',
+    label: '专项经费：小计'
+  },
+  {
+    prop: 'indirectfunds',
+    label: '专项经费：间接经费'
+  },
+  {
+    prop: 'selffunds',
+    label: '自筹经费'
+  }
+]
+const projectBudget = ref({})
+const formatFunding = computed(() => {
+  // 先处理 null/undefined/空字符串，避免转Number时变成 NaN
+  const rawValue = projectBudget.value.totalfunding;
+  if (rawValue === '' || rawValue === null || rawValue === undefined) {
+    return '0.00';
+  }
+  // 转数字（兼容字符串类型的 '3'/'3.14'）
+  const value = Number(rawValue);
+  // 最终判断：有效数字则保留两位，否则返回 0.00
+  return isNaN(value) ? '0.00' : value.toFixed(2);
+});
+const convertCellDataToTableData = (cellData) => {
+  if (!cellData || typeof cellData !== 'object') {
+    return tableData.value
+  }
+  // 定义默认的预算科目名称，与tableData2保持一致
+  const defaultSubjectNames = ['(一) 直接经费', '1.设备费', '其中: 购置设备费', '2.业务费', '3.劳务费', '(二) 间接费用', '其中: 绩效支出']
+
+  // 简化的科目名称用于映射后端字段
+  const simpleSubjectNames = ['直接经费', '设备费', '购置设备费', '业务费', '劳务费', '间接费用', '绩效支出']
+  const columnProps = ['总预算经费', '其中拟申请省教育厅资助', '其他']
+
+  const result = defaultSubjectNames.map((defaultSubjectName, index) => {
+    const simpleSubjectName = simpleSubjectNames[index]
+    const row = {
+      预算科目名称: defaultSubjectName // 使用完整的科目名称
+    }
+    columnProps.forEach((columnProp) => {
+      let fieldMapping = {
+        直接经费: {
+          总预算经费: 'zhijiejingfeiall',
+          其中拟申请省教育厅资助: 'zhijiejingfeidepartment',
+          其他: 'zhijiejingfeiother'
+        },
+        设备费: {
+          总预算经费: 'shebeifeiall',
+          其中拟申请省教育厅资助: 'shebeifeidepartment',
+          其他: 'shebeifeiother'
+        },
+        购置设备费: {
+          总预算经费: 'gouzhifeiall',
+          其中拟申请省教育厅资助: 'gouzhifeidepartment',
+          其他: 'gouzhifeiother'
+        },
+        业务费: {
+          总预算经费: 'yewufeiall',
+          其中拟申请省教育厅资助: 'yewufeidepartment',
+          其他: 'yewufeiother'
+        },
+        劳务费: {
+          总预算经费: 'laowufeiall',
+          其中拟申请省教育厅资助: 'laowufeidepartment',
+          其他: 'laowufeiother'
+        },
+        间接费用: {
+          总预算经费: 'jianjiefeiall',
+          其中拟申请省教育厅资助: 'jianjiefeidepartment',
+          其他: 'jianjiefeiother'
+        },
+        绩效支出: {
+          总预算经费: 'jixiaozhichuall',
+          其中拟申请省教育厅资助: 'jixiaozhichudepartment',
+          其他: 'jixiaozhichuother'
+        }
+      }
+      const backendField = fieldMapping[simpleSubjectName][columnProp]
+      const value = cellData[backendField]
+      row[columnProp] = value !== null && value !== undefined && value !== '' ? Number(value) : null
+    })
+    console.log(row);
+    return row
+  })
+  return result
+}
+const tableDataUnit = ref([])
+const setData = (res) => {
+  const { taskbookBudget, taskbookUnitbudgetdetails} = res
+  if (taskbookBudget) {
+    projectBudget.value = {
+      departmentfunding: taskbookBudget.departmentfunding || null,
+      relyingunitsfunding: taskbookBudget.relyingunitsfunding,
+      selffunding: taskbookBudget.selffunding,
+      totalfunding: taskbookBudget.totalfunding || null
+    }
+    tableData.value = convertCellDataToTableData(taskbookBudget)
+    tableDataUnit.value = taskbookUnitbudgetdetails || []
+  }
+}
+const isFinancialExpertOpinion = ref(false)
+const financialExpertOpinion = ref('')
+function setFinancialExpertOpinion() {
+  financesuggestApi({ appid: props.appid }).then((res) => {
+    if (res.code === 200 && res.data.length > 0) {
+      isFinancialExpertOpinion.value = true
+      financialExpertOpinion.value = res.data
+    }
+  })
+}
+// 监听整个projectData的变化，更新所有数据
+watch(
+  () => props.projectData,
+  (newProjectData) => {
+    if (Object.keys(newProjectData).length > 0) {
+      setData(newProjectData)
+    }
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  if (userStore.userInfo.userType != 32) return
+  setFinancialExpertOpinion()
+})
+</script>
+<style lang="scss" scoped>
+.page-container {
+  padding-bottom: 60px;
+}
+.budget-validation-tip {
+  margin: 10px 0;
+
+  .el-alert {
+    border-radius: 4px;
+  }
+}
+</style>

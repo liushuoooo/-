@@ -1,0 +1,86 @@
+<template>
+  <div>
+    <p>申请项目类别: {{ projectType }}</p>
+    <p>项目编号: {{ projectNumber }}</p>
+    <div class="page-container">
+      <div style="text-align: center">
+        <p style="font-weight: bold; font-size: 25px">河北省高等学校人文社会科学研究<br />重大课题攻关项目<br />任务书</p>
+        <el-descriptions size="small" :column="1" border label-width="14%" style="width: 60%; margin: 0 auto">
+          <el-descriptions-item label="项目名称">{{ majorIndustrialProjects_formData.name }}</el-descriptions-item>
+          <el-descriptions-item label="首席专家">{{ majorIndustrialProjects_formData.leader }}</el-descriptions-item>
+          <el-descriptions-item label="联系电话">{{ majorIndustrialProjects_formData.telphone }}</el-descriptions-item>
+          <el-descriptions-item label="通信地址">{{ majorIndustrialProjects_formData.address }}</el-descriptions-item>
+          <el-descriptions-item label="邮政编码">{{ majorIndustrialProjects_formData.zipcode }}</el-descriptions-item>
+          <el-descriptions-item label="依托学校">{{ majorIndustrialProjects_formData.relyuniversity }}</el-descriptions-item>
+          <el-descriptions-item label="合作单位">{{ majorIndustrialProjects_formData.cooperatepartner }}</el-descriptions-item>
+          <el-descriptions-item label="立项日期">{{ majorIndustrialProjects_formData.projectDate }}</el-descriptions-item>
+        </el-descriptions>
+        <p style="font-weight: 600">河北省教育厅制 <br />二〇二四年七月</p>
+      </div>
+    </div>
+  </div>
+</template>
+<script setup>
+const props = defineProps({
+  projectData: {
+    type: Object,
+    default: () => ({})
+  }
+})
+const projectType = ref()
+const projectNumber = ref()
+const majorIndustrialProjects_formData = ref({})
+const currentYearText = computed(() => {
+  const currentYear = new Date().getFullYear()
+  const yearMap = {
+    2020: '二〇二〇',
+    2021: '二〇二一',
+    2022: '二〇二二',
+    2023: '二〇二三',
+    2024: '二〇二四',
+    2025: '二〇二五',
+    2026: '二〇二六',
+    2027: '二〇二七',
+    2028: '二〇二八',
+    2029: '二〇二九',
+    2030: '二〇三〇'
+  }
+  return yearMap[currentYear] || currentYear.toString()
+})
+function setData(res) {
+  const { taskbookSummary } = res
+  if (taskbookSummary) {
+    projectType.value = taskbookSummary.businesstype
+    projectNumber.value = taskbookSummary.approvalno
+    majorIndustrialProjects_formData.value = {
+      name: taskbookSummary.name,
+      leader: taskbookSummary.leader,
+      telphone: taskbookSummary.telphone,
+      address: taskbookSummary.address,
+      zipcode: taskbookSummary.zipcode,
+      relyuniversity: taskbookSummary.relyuniversity,
+      cooperatepartner: taskbookSummary.cooperatepartner,
+      projectDate: taskbookSummary.projectDate
+    }
+  }
+}
+watch(
+  () => props.projectData,
+  (newVal) => {
+    if (Object.keys(newVal).length > 0) {
+      setData(newVal)
+    }
+  },
+  { immediate: true }
+)
+onMounted(() => {})
+</script>
+
+<style lang="scss" scoped>
+.page-container {
+  padding-bottom: 60px;
+}
+:deep(.el-form-item__label) {
+  font-size: 12px;
+}
+</style>

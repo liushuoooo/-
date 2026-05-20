@@ -1,0 +1,65 @@
+<template>
+  <div>
+    <div class="page-container">
+      <h3 class="pagetitle">任务书签订各方签章</h3>
+      <div class="word-container">
+        <h4>甲方：河北省教育厅（科研专用章）</h4>
+        <p>所在单位负责人签章：</p>
+        <p>日期：</p>
+        <h4>乙方（承担单位）（公章）：</h4>
+        <p>
+          本单位同意承担河北省高等学校科学研究项目，严格履行法人负责制，为项目实施提供保障条件，严格遵守科研项目管理、财务管理等相关规定，严格落实科研诚信有关要求。
+        </p>
+        <p>所在单位负责人签章：</p>
+        <p>日期：</p>
+        <h4>项目负责人：</h4>
+        <p>
+          本人保证严格按照任务书填写内容，认真履行项目负责人职责，严格遵守科研项目管理、财务管理等相关规定，积极组织开展研究工作，按时完成研究计划，按要求及时报送过程管理和验收有关资料，并接受检查。遵守学术道德和科研诚信要求，及时报告变更情况。如有违反，本人将承担相关责任。
+        </p>
+        <p>项目负责人签字：</p>
+        <p>日期：</p>
+        <h4>合作单位（公章）：</h4>
+      </div>
+    </div>
+    <!-- <div class="watermark"></div> -->
+  </div>
+</template>
+
+<script setup>
+</script>
+<style lang="scss" scoped>
+.word-container {
+  min-width: 500px;
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 5px;
+  border: 3px solid #ecf5ff;
+}
+
+.watermark {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.5;
+  transform: rotateZ(-45deg);
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="30" fill="rgba(0,0,0,0.1)">任务书签订</text></svg>')
+    repeat;
+}
+
+.preview-image {
+  :deep(.el-image-viewer__wrapper) {
+    .el-image-viewer__img {
+      background: none;
+      border: none;
+    }
+  }
+}
+
+p {
+  font-size: 12px;
+}
+</style>

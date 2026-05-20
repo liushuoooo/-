@@ -1,0 +1,398 @@
+<template>
+  <div class="page-container">
+    <h3 class="pagetitle">项目基本信息</h3>
+    <div style="margin-bottom: 10px">
+      <div class="section-title">
+        <span> 项目情况 </span>
+      </div>
+      <el-descriptions size="small" :column="4" border>
+        <el-descriptions-item label="研究类型">{{ applicationFormData.researchtype?.join(', ') }}</el-descriptions-item>
+        <el-descriptions-item label="计划完成时间">{{ applicationFormData.plannedcompdate }}</el-descriptions-item>
+        <el-descriptions-item label="关键词">{{ applicationFormData.keyword }}</el-descriptions-item>
+        <el-descriptions-item label="相关学科">{{ relatedSubjectsLabels }}</el-descriptions-item>
+        <el-descriptions-item label="学科分类">{{ subjectLabels }}</el-descriptions-item>
+        <el-descriptions-item label="预期成果应用行业及领域">{{ applicationFormData.expectedresults }}</el-descriptions-item>
+        <el-descriptions-item label="预期成果形式">{{ applicationFormData.expectedoutcome?.join(', ') }}</el-descriptions-item>
+      </el-descriptions>
+    </div>
+    <div style="margin-bottom: 10px">
+      <div class="section-title">
+        <span> 项目负责人信息 </span>
+      </div>
+      <el-descriptions :column="4" size="small" border label-width="12%">
+        <el-descriptions-item label="姓名">{{ applicationFormData2.nickName }}</el-descriptions-item>
+        <el-descriptions-item label="性别">{{ applicationFormData2.gender }}</el-descriptions-item>
+        <el-descriptions-item label="出生年月">{{ applicationFormData2.birthdate }}</el-descriptions-item>
+        <el-descriptions-item label="证件号码">{{ applicationFormData2.idnumber }}</el-descriptions-item>
+        <el-descriptions-item label="专业领域">{{ applicationFormData2.specialty }}</el-descriptions-item>
+        <el-descriptions-item label="联系电话">{{ applicationFormData2.tel }}</el-descriptions-item>
+        <el-descriptions-item label="E-mail">{{ applicationFormData2.email }}</el-descriptions-item>
+        <el-descriptions-item label="学位">{{ applicationFormData2.degree }}</el-descriptions-item>
+        <el-descriptions-item label="学位授予时间">{{ applicationFormData2.degreedate }}</el-descriptions-item>
+        <el-descriptions-item label="学历">{{ applicationFormData2.educational }}</el-descriptions-item>
+        <el-descriptions-item label="获得学历时间">{{ applicationFormData2.educationaldate }}</el-descriptions-item>
+        <el-descriptions-item label="职称">{{ applicationFormData2.protitle }}</el-descriptions-item>
+        <el-descriptions-item label="行政职务">{{ applicationFormData2.curradminposition }}</el-descriptions-item>
+        <el-descriptions-item label="所依托的科研平台、重点学科名称">{{ applicationFormData2.relyplatform }}</el-descriptions-item>
+      </el-descriptions>
+    </div>
+    <template v-for="(section) in sections" :key="section">
+      <div class="section-title">
+        <span>
+          {{ section.title }}
+        </span>
+      </div>
+      <Table :showIndex="true" :stripe="true" :tableData="section.tableData" :tableConfig="section.tableConfig" :isReadOnly="true"></Table>
+    </template>
+  </div>
+</template>
+<script setup>
+import { api1, api5, api32 } from '@/api/sqs_tian'
+import Table from '@/components/CustomTable/index.vue'
+import { getUserInfoApi2 } from '@/api/system/user'
+const { proxy } = getCurrentInstance()
+const props = defineProps({
+  projectData: {
+    type: Object,
+    default: () => ({})
+  },
+  userid: {
+    type: Number,
+    default: null
+  }
+})
+let tableData9 = ref([])
+let tableData10 = ref([])
+let tableData11 = ref([])
+const applicationForMajorIndustrialProjects_2_2 = [
+  {
+    prop: 'name',
+    label: '单位名称'
+  },
+  {
+    prop: 'jointype',
+    label: '参加形式'
+  },
+  {
+    prop: 'unittype',
+    label: '单位性质'
+  }
+]
+const applicationForMajorIndustrialProjects_2_3 = [
+  {
+    prop: 'source',
+    label: '项目来源'
+  },
+  {
+    prop: 'name',
+    label: '项目名称及编号'
+  },
+  {
+    prop: 'approvaldate',
+    label: '批准时间'
+  },
+  {
+    prop: 'approvalfunds',
+    label: '批准经费（万元）'
+  },
+  {
+    prop: 'completionsituation',
+    label: '完成情况'
+  }
+]
+const applicationForMajorIndustrialProjects_2_4 = [
+  {
+    prop: 'category',
+    label: '成果类别'
+  },
+  {
+    prop: 'name',
+    label: '成果名称（如论文、著作须注明刊物或出版社）'
+  },
+  {
+    prop: 'pubdate',
+    label: '日期'
+  },
+  {
+    prop: 'awardsituation',
+    label: '获奖情况'
+  },
+  {
+    prop: 'conversionsituation',
+    label: '成果转化情况'
+  }
+]
+const applicationForMajorIndustrialProjects_2_2_config = ref([
+  {
+    type: 'input',
+    label: '单位名称',
+    key: 'name'
+  },
+  {
+    type: 'select',
+    label: '参加形式',
+    key: 'jointype',
+    width: '100%',
+    options: []
+  },
+  {
+    type: 'select',
+    label: '单位性质',
+    key: 'unittype',
+    width: '100%',
+    options: []
+  }
+])
+const applicationForMajorIndustrialProjects_2_3_config = ref([
+  {
+    type: 'input',
+    label: '项目来源',
+    key: 'source'
+  },
+  {
+    type: 'input',
+    label: '项目名称及编号',
+    key: 'name'
+  },
+  {
+    type: 'time',
+    label: '批准时间',
+    key: 'approvaldate',
+    width: '100%'
+  },
+  {
+    type: 'inputNumber',
+    label: '批准经费（万元）',
+    key: 'approvalfunds',
+    width: '100%'
+  },
+  {
+    type: 'select',
+    label: '完成情况',
+    key: 'completionsituation',
+    width: '100%',
+    options: []
+  }
+])
+const applicationForMajorIndustrialProjects_2_4_config = [
+  {
+    type: 'input',
+    label: '成果类别',
+    key: 'category'
+  },
+  {
+    type: 'input',
+    label: '成果名称（如论文、著作须注明刊物或出版社）',
+    key: 'name'
+  },
+  {
+    type: 'time',
+    label: '日期',
+    key: 'pubdate',
+    width: '100%'
+  },
+  {
+    type: 'input',
+    label: '获奖情况',
+    key: 'awardsituation'
+  },
+  {
+    type: 'input',
+    label: '成果转化情况',
+    key: 'conversionsituation'
+  }
+]
+const sections = ref([
+  {
+    title: '其他主要联合申请单位（根据实际情况可填无）',
+    tableData: tableData9.value,
+    tableConfig: applicationForMajorIndustrialProjects_2_2,
+    formConfig: applicationForMajorIndustrialProjects_2_2_config
+  },
+  {
+    title: '项目负责人作为主持人承担省级以上科研项目（横向项目）及完成情况（根据实际情况可填无）',
+    tableData: tableData10.value,
+    tableConfig: applicationForMajorIndustrialProjects_2_3,
+    formConfig: applicationForMajorIndustrialProjects_2_3_config
+  },
+  {
+    title: '项目负责人及成员取得的与本项目有关的研究成果及获奖、转化情况（根据实际情况可填无）',
+    tableData: tableData11.value,
+    tableConfig: applicationForMajorIndustrialProjects_2_4,
+    formConfig: applicationForMajorIndustrialProjects_2_4_config
+  }
+])
+const xiangGuanXueKe = ref([])
+const xueKeFenLei = ref([])
+const yanJiuLeiXing = ref([])
+const applicationFormData = ref({})
+const applicationFormData2 = ref({
+  nickName: '',
+  gender: '',
+  birthdate: '',
+  idnumber: '',
+  specialty: '',
+  tel: '',
+  email: '',
+  degree: '',
+  degreedate: '',
+  educational: '',
+  educationaldate: '',
+  protitle: '',
+  curradminposition: '',
+  relyplatform: ''
+})
+const subjectLabels = computed(() => {
+  if (!applicationFormData.value.subjectstype || applicationFormData.value.subjectstype.length === 0) {
+    return ''
+  }
+  const parentOption = xueKeFenLei.value.find((item) => item.value == applicationFormData.value.subjectstype)
+  if (!parentOption) {
+    return ''
+  }
+  return `${parentOption.label}`
+})
+const relatedSubjectsLabels = computed(() => {
+  if (!applicationFormData.value.relatedsubjects || applicationFormData.value.relatedsubjects.length === 0 || !xiangGuanXueKe.value) {
+    return ''
+  }
+
+  return applicationFormData.value.relatedsubjects
+    .map((subjectPair) => {
+      if (!Array.isArray(subjectPair) || subjectPair.length < 2) {
+        return ''
+      }
+      const [parentId, childId] = subjectPair
+      const parentOption = xiangGuanXueKe.value.find((item) => item.value == parentId)
+      if (!parentOption) {
+        return ''
+      }
+      const childOption = parentOption.children?.find((item) => item.value == childId)
+      if (!childOption) {
+        return {}
+      }
+      return `${parentOption.label}/${childOption.label}`
+    }) // 过滤掉空字符串
+    .join(', ') // 用顿号连接多个学科
+})
+// 设置参加形式和单位性质,完成情况
+const setJointTypeAndUnitType = async (res) => {
+  const { applicationArrayDto } = res
+  const obj = applicationForMajorIndustrialProjects_2_2_config.value.find((item) => item.key == 'jointype')
+  obj.options = applicationArrayDto.joinMethodEnum.map((item, index) => ({
+    value: item,
+    label: item
+  }))
+  const obj2 = applicationForMajorIndustrialProjects_2_2_config.value.find((item) => item.key == 'unittype')
+  const res2 = await api32()
+  obj2.options = res2.data.map((item) => ({
+    value: item.name,
+    label: item.name
+  }))
+  const obj3 = applicationForMajorIndustrialProjects_2_3_config.value.find((item) => item.key == 'completionsituation')
+  obj3.options = applicationArrayDto.completionStatusEnum.map((item, index) => ({
+    value: item,
+    label: item
+  }))
+}
+const getResearchTypeData = async () => {
+  try {
+    const res = await api5()
+    yanJiuLeiXing.value = res.data.map((item) => {
+      return {
+        label: item.name,
+
+        value: item.name
+      }
+    })
+  } catch (error) {
+    proxy.$modal.msgError('获取研究类型失败')
+  }
+}
+const getSubject = async () => {
+  try {
+    const res = await api1()
+    if (res.code === 200) {
+      xiangGuanXueKe.value = res.data.map((item) => ({
+        label: item.name,
+        value: item.codeNum,
+        children: item.children.map((item2) => {
+          return {
+            label: item2.name,
+            value: item2.codeNum
+          }
+        })
+      }))
+      xueKeFenLei.value = res.data.map((item) => {
+        return {
+          label: item.name,
+          value: item.codeNum
+        }
+      })
+    }
+  } catch (error) {}
+}
+const setData = async (res) => {
+  const { appBaseinfo, applicationArrayDto, leaderproject, leaderresearch, jointunit } = res
+  if (appBaseinfo) {
+    applicationFormData.value.expectedresults = appBaseinfo.expectedresults
+    if (appBaseinfo.plannedcompdate) {
+      const date = new Date(appBaseinfo.plannedcompdate)
+      const year = date.getFullYear()
+      const month = String(date.getMonth() + 1).padStart(2, '0')
+      const day = String(date.getDate()).padStart(2, '0')
+      applicationFormData.value.plannedcompdate = `${year}-${month}-${day}`
+    }
+    applicationFormData.value.keyword = appBaseinfo.keyword
+    if (appBaseinfo.subjectstype) {
+      applicationFormData.value.subjectstype = appBaseinfo.subjectstype
+    }
+  }
+  const res1 = await getUserInfoApi2({ userid: props.userid })
+  if (res1.code === 200) {
+    applicationFormData2.value = res1.data.declarerinfo || {}
+    applicationFormData2.value.nickName = res1.data.nickName || ''
+  }
+  if (applicationArrayDto) {
+    if (applicationArrayDto.researchtype) {
+      applicationFormData.value.researchtype = applicationArrayDto.researchtype
+    }
+    if (applicationArrayDto.expectedoutcome) {
+      applicationFormData.value.expectedoutcome = applicationArrayDto.expectedoutcome
+    }
+    if (applicationArrayDto.relatedsubjects) {
+      applicationFormData.value.relatedsubjects = applicationArrayDto.relatedsubjects.map((item) => {
+        return item.map((item2) => {
+          return Number(item2)
+        })
+      })
+    }
+  }
+  sections.value[0].tableData = jointunit || []
+  sections.value[1].tableData = leaderproject || []
+  sections.value[2].tableData = leaderresearch || []
+}
+
+// 监听 projectData 的变化
+watch(
+  () => props.projectData,
+  (newVal) => {
+    if (Object.keys(newVal).length > 0) {
+      setJointTypeAndUnitType(newVal)
+      setData(newVal)
+    }
+  },
+  { immediate: true }
+)
+
+onMounted(() => {
+  getSubject()
+  getResearchTypeData()
+})
+</script>
+
+<style lang="scss" scoped>
+:deep(.el-form-item__label) {
+  font-size: 12px;
+}
+</style>

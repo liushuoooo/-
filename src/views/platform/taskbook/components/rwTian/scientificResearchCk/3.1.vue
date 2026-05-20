@@ -1,0 +1,75 @@
+<template>
+  <div class="page-container">
+    <h3 class="pagetitle">预期研究成果及考核指标</h3>
+    <div class="section-title">成果形式、技术指标、经济指标、创新能力及社会效益等</div>
+    <p>{{ form.expectedresults }}</p>
+    <h3 class="pagetitle">项目承担单位、合作单位任务分工及知识产权归属</h3>
+    <div class="section-title">（1）项目承担单位、合作单位任务分工</div>
+    <p>{{ form.undertakingunits }}</p>
+    <div class="section-title">（2）知识产权归属</div>
+    <p>{{ form.intellectual }}</p>
+  </div>
+</template>
+
+<script setup>
+const props = defineProps({
+  projectData: {
+    type: Object,
+    default: () => {}
+  }
+})
+const form = ref({})
+async function setData(res) {
+  const { appReasoning } = res
+  if (appReasoning) {
+    form.value.expectedresults = appReasoning.expectedresults || ''
+    form.value.undertakingunits = appReasoning.undertakingunits || ''
+    form.value.intellectual = appReasoning.intellectual || ''
+  }
+}
+watch(
+  () => props.projectData,
+  (newVal) => {
+    if (Object.keys(newVal).length > 0) {
+      setData(newVal)
+    }
+  },
+  { immediate: true }
+)
+</script>
+
+<style lang="scss" scoped>
+.page-container {
+  padding-bottom: 60px;
+}
+.year-row {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.year-label {
+  width: 10%;
+  height: 100%;
+  min-width: 80px;
+  padding: 10px;
+  border-right: 1px solid #dcdfe6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  color: #606266;
+}
+
+.year-input {
+  flex: 1;
+  padding: 20px;
+
+  .el-form-item {
+    margin-bottom: 0;
+  }
+}
+</style>
